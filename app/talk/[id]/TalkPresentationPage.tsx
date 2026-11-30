@@ -425,7 +425,7 @@ export default function TalkPresentationPage({ params }: { params: Promise<{ id:
 
           {/* Headline + explanation */}
           <div className="flex flex-col items-center gap-2 text-center">
-            <h2 className="text-xl font-semibold text-[var(--foreground)]">Downloading your talk</h2>
+            <h2 className="text-xl font-semibold text-[var(--foreground)]">Preparing offline speech</h2>
             <div className="flex items-center gap-1.5 text-sm text-[var(--muted)]">
               <WifiOff className="w-4 h-4 shrink-0" strokeWidth={1.5} />
               <span>So it works without internet during your speech</span>
@@ -451,7 +451,7 @@ export default function TalkPresentationPage({ params }: { params: Promise<{ id:
 
           {cacheFailed && (
             <div className="flex flex-col items-center gap-2 text-center">
-              <p className="text-sm text-[var(--muted)]">Some sections couldn&apos;t be downloaded.</p>
+              <p className="text-sm text-[var(--muted)]">Some sections couldn&apos;t be prepared.</p>
               <button
                 onClick={() => setCacheReady(true)}
                 className="text-sm font-medium text-[var(--primary)] underline underline-offset-2"
@@ -538,7 +538,7 @@ export default function TalkPresentationPage({ params }: { params: Promise<{ id:
         />
       </div>
 
-      {/* Background download banner */}
+      {/* Background preparation banner */}
       <AnimatePresence>
         {earlyStartReady && !cacheReady && isOnline && (
           <motion.div
