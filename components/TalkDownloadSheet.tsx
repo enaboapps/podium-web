@@ -40,6 +40,20 @@ export function TalkDownloadSheet({
   const { state, start, cancel } = useMp3Export({ talkId, title, segments, voiceKey, ttsConfig });
   // What was last asked for, so "Try again" repeats it; null is the whole talk.
   const [choice, setChoice] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  async function download(file: File) {
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await saveFile(file);
+    } catch {
+      setSaveError('Could not save the MP3. Please try again or choose another location.');
+    } finally {
+      setSaving(false);
+    }
+  }
 
   function begin(index: number | null) {
     setChoice(index);
@@ -59,7 +73,7 @@ export function TalkDownloadSheet({
 
   return (
     <>
-      <div className="fixed inset-0 z-[60] bg-black/60" onClick={busy ? undefined : close} />
+      <div className="fixed inset-0 z-[60] bg-black/60" onClick={busy || saving ? undefined : close} />
       <div
         role="dialog"
         aria-modal="true"
@@ -125,11 +139,17 @@ export function TalkDownloadSheet({
             <p className="truncate text-sm text-[var(--muted)]">
               {state.file.name} · {formatSize(state.file.size)}
             </p>
-            <button onClick={() => void saveFile(state.file)} className={primaryButton}>
+            <button disabled={saving} onClick={() => void download(state.file)} className={`${primaryButton} disabled:opacity-50`}>
               <Download className="h-5 w-5" aria-hidden />
-              {savesViaShareSheet() ? 'Save to Files' : 'Download MP3'}
+              {saving ? 'Saving...' : savesViaShareSheet() ? 'Save to Files' : 'Save MP3...'}
             </button>
-            <button onClick={close} className={secondaryButton}>
+            <p className="text-sm text-[var(--muted)]">
+              {savesViaShareSheet()
+                ? 'Choose Save to Files, then select a folder.'
+                : 'Choose a filename and folder in the save dialog. If no dialog opens, check your browser downloads.'}
+            </p>
+            {saveError && <p role="alert" className="text-sm text-red-400">{saveError}</p>}
+            <button disabled={saving} onClick={close} className={secondaryButton}>
               Done
             </button>
           </div>
